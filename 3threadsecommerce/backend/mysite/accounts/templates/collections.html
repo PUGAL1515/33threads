@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Product | Dress Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(to bottom right, #1e3a8a, #3b82f6);
+    }
+    .dropzone {
+      border: 2px dashed rgba(255,255,255,0.4);
+      border-radius: 0.75rem;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .dropzone.dragover {
+      background-color: rgba(255,255,255,0.1);
+      border-color: #60a5fa;
+    }
+    img.preview {
+      max-height: 200px;
+      margin-top: 1rem;
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center text-white">
+
+  <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl shadow-2xl p-8 w-full max-w-md">
+    <h2 class="text-3xl font-bold text-center mb-6">➕ Add New Product</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="flex flex-col gap-4">
+      {% csrf_token %}
+
+      <input type="text" name="name" placeholder="Product Name"
+             class="p-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300" required>
+
+      <input type="number" name="price" placeholder="Price (₹)"
+             class="p-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300" required>
+
+      <input type="number" name="offer_price" placeholder="Offer Price (₹)"
+             class="p-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300">
+
+      <!-- Color Dropdown -->
+      <select name="color" required
+              class="p-3 rounded-lg bg-white/20 text-white focus:outline-none focus:ring-2 focus:ring-blue-300">
+        <option value="" disabled selected>Select Color</option>
+        <option value="White" class="text-black">White</option>
+        <option value="Black" class="text-black">Black</option>
+        <option value="Blue" class="text-black">Blue</option>
+        <option value="Red" class="text-black">Red</option>
+        <option value="Pink" class="text-black">Pink</option>
+        <option value="Green" class="text-black">Green</option>
+        <option value="Yellow" class="text-black">Yellow</option>
+      </select>
+
+      <!-- Size Dropdown -->
+      <select name="size" required
+              class="p-3 rounded-lg bg-white/20 text-white focus:outline-none focus:ring-2 focus:ring-blue-300">
+        <option value="" disabled selected>Select Size</option>
+        <option value="S" class="text-black">S</option>
+        <option value="M" class="text-black">M</option>
+        <option value="L" class="text-black">L</option>
+        <option value="XL" class="text-black">XL</option>
+        <option value="XXL" class="text-black">XXL</option>
+        <option value="XXXL" class="text-black">XXXL</option>
+      </select>
+
+      <!-- Drag & Drop Image Upload -->
+      <div id="dropzone" class="dropzone text-gray-200">
+        <p>📸 Drag & drop your product image here or click to browse</p>
+        <input id="image-input" type="file" name="image" accept="image/*" class="hidden" required>
+        <img id="preview" class="preview hidden" alt="Preview">
+      </div>
+
+      <button type="submit"
+              class="bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-semibold shadow-lg transition">
+        Save Product
+      </button>
+    </form>
+
+    <div class="text-center mt-6">
+      <a href="{% url 'home' %}" class="text-blue-200 hover:text-blue-100">⬅ Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById('dropzone');
+    const imageInput = document.getElementById('image-input');
+    const preview = document.getElementById('preview');
+
+    dropzone.addEventListener('click', () => imageInput.click());
+
+    dropzone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      imageInput.files = e.dataTransfer.files;
+      showPreview();
+    });
+
+    imageInput.addEventListener('change', showPreview);
+
+    function showPreview() {
+      const file = imageInput.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          preview.src = e.target.result;
+          preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  </script>
+
+</body>
+</html>
